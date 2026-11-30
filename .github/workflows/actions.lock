@@ -17,7 +17,7 @@ workflows:
         - 'mlugg/setup-zig@v1.2.2'
     '.github/workflows/lint.yaml':
         - 'actions/checkout@v6.1.0'
-        - 'davidanson/markdownlint-cli2-action@v21.0.0'
+        - 'davidanson/markdownlint-cli2-action@v25.1.0'
         - 'ibiqlik/action-yamllint@v3.1.1'
 dependencies:
     'actions/checkout@v6.1.0':
@@ -30,9 +30,9 @@ dependencies:
         commit: 'sha1-d0cc045d04ccac9d8b7881df0226f9e82c39688e'
         owner_id: 115962839
         repo_id: 846733598
-    'davidanson/markdownlint-cli2-action@v21.0.0':
-        ref: 'v21.0.0'
-        commit: 'sha1-30a0e04f1870d58f8d717450cc6134995f993c63'
+    'davidanson/markdownlint-cli2-action@v25.1.0':
+        ref: 'v25.1.0'
+        commit: 'sha1-3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7'
         owner_id: 1828270
         repo_id: 329203602
     'denoland/setup-deno@v2.0.5':
