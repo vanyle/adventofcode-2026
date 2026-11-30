@@ -3,7 +3,7 @@ revision = 3
 requires-python = ">=3.13"
 
 [[package]]
-name = "adventofcode-2025"
+name = "adventofcode-2026"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

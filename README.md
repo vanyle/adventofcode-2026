@@ -1,4 +1,4 @@
-# Advent of code 2025 solutions <!-- omit in toc -->
+# Advent of code 2026 solutions <!-- omit in toc -->
 
 ⁣    🌟\
     🎄\
@@ -8,16 +8,16 @@
 🎄🎄🎄🎄🎄\
   🎁🎁🎁
 
-These are proposed solutions for the [Advent of Code 2025](http://adventofcode.com/2025).
+These are proposed solutions for the [Advent of Code 2026](http://adventofcode.com/2026).
 
 The solutions are automatically tested with github-actions.
 
 An automatically updated
-[leaderboard](https://cs-advent-of-code-2025.netlify.app/) summarizes the
+[leaderboard](https://aoc2026.surge.sh/) summarizes the
 execution times of each entry submitted for each problem. It takes a few
 minutes to update once a new submission is merged.
 
-[![Build Status](https://github.com/youyoun/adventofcode-2025/workflows/CI/badge.svg)](https://github.com/youyoun/adventofcode-2025/actions?query=branch%3Amain)
+[![Build Status](https://github.com/vanyle/adventofcode-2026/workflows/CI/badge.svg)](https://github.com/vanyle/adventofcode-2026/actions?query=branch%3Amain)
 
 - [Usage](#usage)
   - [Installation](#installation)
@@ -245,8 +245,38 @@ The official .NET Core installation documentation is also available [on Microsof
 brew install zig
 ```
 
+## Leaderboard site setup
+
+The leaderboard is hosted on [surge.sh](https://surge.sh) and deployed by the
+`Leaderboard` workflow on each push to `main`. To set it up for a new year:
+
+1. Install surge and log in (this creates an account if needed):
+
+   ```bash
+   npm install -g surge
+   surge login
+   ```
+
+1. Claim the domain by publishing a placeholder:
+
+   ```bash
+   mkdir placeholder && echo "Coming soon" > placeholder/index.html
+   surge placeholder aoc20XX-domain-name.surge.sh
+   ```
+
+1. Update the domain in `leaderboard.sh` and in the leaderboard link above.
+
+1. Add the credentials as repository secrets:
+
+   ```bash
+   gh secret set SURGE_LOGIN --body "<your surge email>"
+   surge token | gh secret set SURGE_TOKEN
+   ```
+
 ## History
 
+- [Advent of Code 2026](https://github.com/vanyle/adventofcode-2026)
+- [Advent of Code 2025](https://github.com/youyoun/adventofcode-2025)
 - [Advent of Code 2024](https://github.com/youyoun/adventofcode-2024)
 - [Advent of Code 2023](https://github.com/th-ch/adventofcode-2023)
 - [Advent of Code 2022](https://github.com/badouralix/adventofcode-2022)
