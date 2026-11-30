@@ -28,7 +28,7 @@ runs:
   using: composite
 
   steps:
-  - name: Fix remote refs
+  - name: 🔗 Fetch main for diffs
     run: git fetch --no-tags --depth=2 origin main
     shell: bash
 
@@ -36,29 +36,32 @@ runs:
   # The default image natively supports bash, c/c++, dotnet, go, java, julia, python, ruby, rust
   # For new languages, see https://github.com/actions/runner-images/blob/5dd62e7/images/linux first
 
-  - name: Install uv
+  - name: ⚙️ Setup uv
     uses: astral-sh/setup-uv@v6.8.0
     with:
       version: "0.8.22"
       enable-cache: true
 
-  - name: deps-python
+  - name: ⬇️ Install Python dependencies
     run: uv sync --locked --all-extras --dev
     shell: bash
 
-  - uses: denoland/setup-deno@v2.0.5
+  - name: ⚙️ Setup Deno
+    uses: denoland/setup-deno@v2.0.5
     with:
       deno-version: ${{ inputs.deno-version }}
 
-  - uses: mlugg/setup-zig@v1.2.2
+  - name: ⚙️ Setup Zig
+    uses: mlugg/setup-zig@v1.2.2
     with:
       version: ${{ inputs.zig-version }}
 
-  - uses: jiro4989/setup-nim-action@v2.5.1
+  - name: ⚙️ Setup Nim
+    uses: jiro4989/setup-nim-action@v2.5.1
     with:
       nim-version: ${{ inputs.nim-version }}
 
-  - name: Install newer Clang
+  - name: ⚙️ Install Clang
     run: |
       wget https://apt.llvm.org/llvm.sh
       chmod +x ./llvm.sh

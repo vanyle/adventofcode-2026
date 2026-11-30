@@ -1,4 +1,4 @@
-name: lint
+name: ✨ Lint
 
 on:  # yamllint disable-line rule:truthy
   pull_request:
@@ -18,16 +18,20 @@ jobs:
   #       token: ${{ secrets.GITHUB_TOKEN }}
   #       args: -- --deny warnings
   markdown-lint:
-    name: markdown-lint
+    name: 📝 Markdown lint
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7.0.1
-    - uses: DavidAnson/markdownlint-cli2-action@v25.1.0
+    - name: 📂 Checkout
+      uses: actions/checkout@v7.0.1
+    - name: 🔍 Lint Markdown
+      uses: DavidAnson/markdownlint-cli2-action@v25.1.0
       with:
         globs: "**/*.md"
   yaml-lint:
-    name: yaml-lint
+    name: 📄 YAML lint
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7.0.1
-    - uses: ibiqlik/action-yamllint@v3.1.1
+    - name: 📂 Checkout
+      uses: actions/checkout@v7.0.1
+    - name: 🔍 Lint YAML
+      uses: ibiqlik/action-yamllint@v3.1.1

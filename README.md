@@ -17,7 +17,7 @@ An automatically updated
 execution times of each entry submitted for each problem. It takes a few
 minutes to update once a new submission is merged.
 
-[![Build Status](https://github.com/vanyle/adventofcode-2026/workflows/CI/badge.svg)](https://github.com/vanyle/adventofcode-2026/actions?query=branch%3Amain)
+[![Build Status](https://github.com/vanyle/adventofcode-2026/actions/workflows/CI.yaml/badge.svg)](https://github.com/vanyle/adventofcode-2026/actions?query=branch%3Amain)
 
 - [Usage](#usage)
   - [Installation](#installation)
