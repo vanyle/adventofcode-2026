@@ -2,7 +2,7 @@
 name = "adventofcode-2026"
 version = "0.1.0"
 authors = []
-rust-version = "1.86"
+rust-version = "1.100.1"
 edition = "2024"
 
 [dependencies]
