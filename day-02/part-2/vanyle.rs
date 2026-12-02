@@ -10,9 +10,6 @@ fn main() {
 }
 
 fn run(input: &str) -> isize {
-    let mut distance = 0;
-    let mut cycle_pos = 0; // red
-
     // reorder input to put it in the order r,v,b,g,y,o
     let mut counters = [0, 0, 0, 0, 0, 0];
     for i in input.bytes() {
@@ -24,21 +21,19 @@ fn run(input: &str) -> isize {
         counters[5] += (i == b'v') as i32;
     }
 
+    let mut distance = counters[0] * 6;
+    let mut cycle_pos = 0;
+
     for (times, target) in [
-        (counters[0], 0),
         (counters[5], 5),
         (counters[4], 4),
         (counters[3], 3),
         (counters[2], 2),
         (counters[1], 1),
     ] {
-        for _ in 0..times {
-            let advance = i32::rem_euclid(target - cycle_pos, 6);
-            if advance == 0 {
-                distance += 6;
-            } else {
-                distance += advance;
-            }
+        if times > 0 {
+            distance += i32::rem_euclid(target - cycle_pos, 6);
+            distance += (times - 1) * 6;
             cycle_pos = target;
         }
     }
