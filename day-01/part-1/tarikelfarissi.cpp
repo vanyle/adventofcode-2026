@@ -7,33 +7,23 @@
 #include <string>
 
 
-int threeBiggerOccurences(const std::array<int, 1000>& seen_ids) {
-  auto cmp = [&](const int& a, const int& b) {
-    return (a < 0 ? -1 : seen_ids[a]) < (b < 0 ? -1 : seen_ids[b]);
-  };
-  std::array<int, 3> most_seen_ids {-1, -1, -1};
-  for (int i = 0; i < 1000; i ++) {
-    if (seen_ids[i] == 0 || (most_seen_ids[0] >= 0 && seen_ids[i] < seen_ids[most_seen_ids[0]])) {
-      continue;
-    }
-    most_seen_ids[0] = i;
-    std::sort(most_seen_ids.begin(), most_seen_ids.end(), cmp);
-  }
-  return most_seen_ids[0] * most_seen_ids[1] * most_seen_ids[2];
-}
-
 std::string Run(const std::string& input) {
-  size_t start = 0;
-  size_t end = input.find("\n", start);
-  std::string line;
-  std::array<int, 1000> seen_ids {};
-  while (end != std::string::npos) {
-    line = input.substr(start, end - start);
-    seen_ids[std::stoi(line)]++;
-    start = end + 1;
-    end = input.find("\n", start);
+  std::array<int16_t, 1001> seen_ids {};
+  seen_ids[1000] = INT16_MIN;
+  for (int i = 0; i < (int16_t)input.size(); i += 4) {
+    seen_ids[(input[i + 0]-'0') * 100 + (input[i + 1]-'0')*10 + (input[i + 2]-'0')] ++;
   }
-  return std::to_string(threeBiggerOccurences(seen_ids));
+  std::array<int16_t, 3> most_seen_ids {1000, 1000, 1000};
+  for (int16_t i = 0; i < 1000; i ++) {
+    if (seen_ids[i] > seen_ids[most_seen_ids[0]]) {
+      most_seen_ids[0] = i;
+      if (seen_ids[most_seen_ids[0]] > seen_ids[most_seen_ids[1]])
+        std::swap(most_seen_ids[0], most_seen_ids[1]);
+      if (seen_ids[most_seen_ids[1]] > seen_ids[most_seen_ids[2]])
+        std::swap(most_seen_ids[1], most_seen_ids[2]);
+      }    
+  }
+  return std::to_string(most_seen_ids[0] * most_seen_ids[1] * most_seen_ids[2]);
 }
 
 int main(int argc, char* argv[]) {
