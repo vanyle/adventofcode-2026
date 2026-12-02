@@ -20,20 +20,21 @@ class SilvestreSubmission(SubmissionPy):
         :return: solution flag
         """
         # fast but hacky solution
-        # pattern_length = len(pattern)
-        # offset = pattern_length + (pattern_length - 1) * (pattern_length - 1)
-        # return str(pattern_length * (len(input) - pattern_length) + offset)
+        pattern_length = len(pattern)
+        offset = pattern_length + (pattern_length - 1) * (pattern_length - 1)
+        return str(pattern_length * (len(input) - pattern_length) + offset)
 
-        counter = Counter(input)
-        total_distance = counter[pattern[0]] * len(pattern) # counting red
-        offset = len(pattern) - 1
-        for char in pattern[-1:0:-1]:
-            if char not in counter:
-                  offset -= 1
-            else:
-                total_distance += offset + (counter[char] - 1) * len(pattern)
-                offset = len(pattern) - 1
-        return str(total_distance)
+        # cleaner but slower
+        # counter = Counter(input)
+        # total_distance = counter[pattern[0]] * len(pattern) # counting red
+        # offset = len(pattern) - 1
+        # for char in pattern[-1:0:-1]:
+        #     if char not in counter:
+        #           offset -= 1
+        #     else:
+        #         total_distance += offset + (counter[char] - 1) * len(pattern)
+        #         offset = len(pattern) - 1
+        # return str(total_distance)
                 
 
 
