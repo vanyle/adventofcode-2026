@@ -77,11 +77,9 @@ impl GridUtils {
         self.valid_pos(*pos)
     }
     pub fn valid_pos(&self, pos: Position) -> bool {
-        pos.x < self.width
-        && pos.y < self.length
+        pos.x < self.width && pos.y < self.length
     }
 }
-
 
 /// A grid referencing a str, with newlines \n separating lines
 #[derive(Clone, Copy)]
@@ -138,8 +136,7 @@ impl<'a> StrGrid<'a> {
 
     #[inline(always)]
     pub fn valid_pos(&self, pos: Position) -> bool {
-        pos.x < self.grid_utils.width-1
-        && pos.y < self.grid_utils.length
+        pos.x < self.grid_utils.width - 1 && pos.y < self.grid_utils.length
     }
 }
 
@@ -160,7 +157,7 @@ impl fmt::Debug for StrGrid<'_> {
             "StrGrid  {{ width: {}, height: {}, data:\n{}\n}}",
             self.grid_utils.width,
             self.grid_utils.length,
-            &super::utils::debug_ascii(self.data)
+            super::utils::debug_ascii(self.data)
         )
     }
 }
