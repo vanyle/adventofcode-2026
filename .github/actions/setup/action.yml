@@ -67,3 +67,9 @@ runs:
       chmod +x ./llvm.sh
       sudo ./llvm.sh ${{ inputs.clang-version }}
     shell: bash
+
+  - name: ⚙️ Install latest stable Rust
+    run: |
+      rustup update stable
+      rustup default stable
+    shell: bash
