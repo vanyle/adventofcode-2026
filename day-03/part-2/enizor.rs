@@ -2,7 +2,7 @@ use std::env::args;
 use std::time::Instant;
 
 use aoc::enizor::grid::{Position, StrGrid};
-
+use std::thread;
 fn main() {
     let now = Instant::now();
     let output = run(&args().nth(1).expect("Please provide an input"));
@@ -11,10 +11,10 @@ fn main() {
     println!("{}", output);
 }
 
-fn run(input: &str) -> usize {
-    let grid = StrGrid::from_input(input);
+fn run_para(offset: usize, nb_threads: usize, grid: &StrGrid) -> u32 {
+    let mut cur = offset;
     let mut res = 0;
-    for cur in 0..grid.data.len() {
+    while cur < grid.data.len() {
         let corner = grid.from_cur(cur);
         if grid.valid_pos(corner) && grid[corner] == b'#' {
             for dy in 0..(corner.x + 1).min(grid.grid_utils.length - corner.y) {
@@ -48,7 +48,29 @@ fn run(input: &str) -> usize {
                 }
             }
         }
+        cur += nb_threads;
     }
+    res
+}
+
+fn run(input: &str) -> u32 {
+    let grid = StrGrid::from_input(input);
+    let mut res = 0;
+    let nb_threads = thread::available_parallelism()
+        .map(usize::from)
+        .unwrap_or(1);
+
+    thread::scope(|s| {
+        let mut threads = Vec::with_capacity(nb_threads);
+        for t in 0..nb_threads {
+            let grid_ref = &grid;
+            let t2 = t;
+            threads.push(s.spawn(move || run_para(t2, nb_threads, grid_ref)));
+        }
+        for t in threads {
+            res += t.join().unwrap();
+        }
+    });
     res
 }
 
