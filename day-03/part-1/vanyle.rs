@@ -29,7 +29,7 @@ fn run(input: &str) -> isize {
 
     let mut squares_found = 0;
 
-    for tree in tree_positions.iter() {
+    for tree in &tree_positions {
         // Potential squares are on the line.
         for potential_side_length in 1..(side_length - tree.0) {
             // We could probably store the trees on the line to avoid testing the whole line but ...
