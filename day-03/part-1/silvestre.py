@@ -1,37 +1,25 @@
-from collections import defaultdict
-
 from tool.runners.python import SubmissionPy
 
 
 class SilvestreSubmission(SubmissionPy):
-
     def run(self, input: str):
         """
         :param s: input in string format
         :return: solution flag
         """
-        
         lines = input.splitlines()
         max_y, max_x = len(lines), len(lines[0]) if lines else 0
-        corner_counter: defaultdict[tuple[int, int, int], int] = defaultdict(int)
-        for y, line in enumerate(lines):
-            for x, char in enumerate(line):
-                if char != "#":
-                    continue
-                # toward bottom left
-                for square_size in range(1, min(max_y - y, max_x - x)):
-                    corner_counter[(x, y, square_size)] += 1
-                # toward bottom right
-                for square_size in range(1, min(max_y - y, x + 1)):
-                    corner_counter[(x-square_size, y, square_size)] += 1
-                # toward top left
-                for square_size in range(1, min(y + 1, max_x - x)):
-                    corner_counter[(x, y-square_size, square_size)] += 1
-                # toward top right
-                for square_size in range(1, min(y + 1, x + 1)):
-                    corner_counter[(x-square_size, y-square_size, square_size)] += 1
-                
-        return str(sum(count == 4 for count in corner_counter.values()))
+        total_squares = 0
+        for square_size in range(1, min(max_x, max_y)):
+            for y in range(max_y - square_size):
+                for x in range(max_x - square_size):
+                    total_squares += (
+                        lines[y][x] == "#"
+                        and lines[y][x + square_size] == "#"
+                        and lines[y + square_size][x] == "#" 
+                        and lines[y + square_size][x + square_size] == "#"
+                    )
+        return str(total_squares)
 
 def test_silvestre_1():
     assert (
