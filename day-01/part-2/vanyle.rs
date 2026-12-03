@@ -11,15 +11,36 @@ fn main() {
 }
 
 fn run(input: &str) -> isize {
-    let mut occurences: HashMap<u32, u32> = HashMap::new();
-    for line in input.split("\n") {
-        let l = line.parse::<u32>().unwrap();
-        occurences.entry(l).and_modify(|i| *i += 1).or_insert(1);
-    }
-    let mut as_vec = occurences.iter().collect::<Vec<(&u32, &u32)>>();
-    as_vec.sort_by(|(_, v1), (_, v2)| (**v1).cmp(*v2));
+    unsafe {
+        let mut occurences: [u8; 1000] = [0; _];
+        let bytes = input.as_bytes();
 
-    (as_vec[0].0 * as_vec[1].0 * as_vec[2].0) as isize
+        for i in (0..bytes.len()).step_by(4) {
+            let inp = (bytes[i] as u16 * 100 + bytes[i + 1] as u16 * 10 + bytes[i + 2] as u16)
+                - (b'0' as u16 * 111);
+            occurences[inp as usize] = occurences[inp as usize].unchecked_add(1);
+        }
+
+        const FREQ_TABLE_SIZE: usize = 4;
+
+        let mut freq_table: [u32; FREQ_TABLE_SIZE] = [1; _];
+        (0..occurences.len()).for_each(|idx| {
+            let occurence = occurences[idx];
+            if occurence > 0 && occurence < 4 {
+                freq_table[occurence as usize] *= idx as u32;
+            }
+        });
+
+        let mut result = 1;
+        for f in freq_table {
+            result *= f;
+            if result >= 100 * 100 * 100 {
+                break;
+            }
+        }
+
+        result as isize
+    }
 }
 
 #[cfg(test)]
