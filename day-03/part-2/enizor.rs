@@ -17,12 +17,10 @@ fn run(input: &str) -> usize {
     for cur in 0..grid.data.len() {
         let corner = grid.from_cur(cur);
         if grid.valid_pos(corner) && grid[corner] == b'#' {
-            for dx in
-                1..(grid.grid_utils.width - 1 - corner.x).min(grid.grid_utils.length - corner.y)
-            {
-                for dy in 0..(corner.x + 1)
+            for dy in 0..(corner.x + 1).min(grid.grid_utils.length - corner.y) {
+                for dx in 1..(grid.grid_utils.width - 1 - corner.x)
                     .min(grid.grid_utils.length - corner.y)
-                    .min(grid.grid_utils.length - dx - corner.y)
+                    .min(grid.grid_utils.length - dy - corner.y)
                 {
                     // Conditions for validity of those corners:
                     // 1. corner.x + dx < grid.grid_utils.width-1      ; valid by dx iterator
