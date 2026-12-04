@@ -13,22 +13,22 @@ fn run(input: &str) -> isize {
     let mut instruction_counter = 0;
 
     for line in input.split("\n") {
+        let line = line.as_bytes();
         let mut attempt_that_worked = 0;
-        for attempt in 1..line.len() {
-            let mut constraints = vec![b'0'; attempt];
+
+        for attempt in 6..line.len() {
             let mut attempt_ok = true;
-            for (idx, character) in line.as_bytes().iter().enumerate() {
-                if *character == b'?' {
-                    continue;
-                } else {
-                    let constraint = &mut constraints[usize::rem_euclid(idx, attempt)];
-                    if *constraint == b'0' {
-                        *constraint = *character;
-                    } else if *constraint != *character {
-                        // attempt failed.
+            'outer: for base in 0..attempt {
+                let mut base_char = line[base];
+                let mut idx = base;
+                while idx < line.len() {
+                    if base_char == b'?' {
+                        base_char = line[idx];
+                    } else if base_char != line[idx] && line[idx] != b'?' {
                         attempt_ok = false;
-                        break;
+                        break 'outer;
                     }
+                    idx += attempt;
                 }
             }
             if attempt_ok {
