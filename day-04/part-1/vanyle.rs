@@ -16,7 +16,7 @@ fn run(input: &str) -> isize {
         let line = line.as_bytes();
         let mut attempt_that_worked = 0;
 
-        for attempt in 6..line.len() {
+        for attempt in 1..line.len() {
             let mut attempt_ok = true;
             'outer: for base in 0..attempt {
                 let mut base_char = line[base];
