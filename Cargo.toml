@@ -61,3 +61,11 @@ path = "./day-02/part-1/thuiop.rs"
 [[bin]]
 name = "day-02-part-2-thuiop"
 path = "./day-02/part-2/thuiop.rs"
+
+[[bin]]
+name = "day-03-part-1-thuiop"
+path = "./day-03/part-1/thuiop.rs"
+
+[[bin]]
+name = "day-03-part-2-thuiop"
+path = "./day-03/part-2/thuiop.rs"
