@@ -12,24 +12,24 @@ fn main() {
 fn run(input: &str) -> isize {
     // Can be optimize to not require this copy at the start.
     let stripped = input.replace('\n', "");
-    let mut instruction_counter = 0;
+    let stripped = stripped.as_bytes();
 
+    let mut instruction_counter = 0;
     let mut attempt_that_worked = 0;
-    for attempt in 1..stripped.len() {
-        let mut constraints = vec![b'0'; attempt];
+
+    for attempt in 6..stripped.len() {
         let mut attempt_ok = true;
-        for (idx, character) in stripped.as_bytes().iter().enumerate() {
-            if *character == b'?' {
-                continue;
-            } else {
-                let constraint = &mut constraints[usize::rem_euclid(idx, attempt)];
-                if *constraint == b'0' {
-                    *constraint = *character;
-                } else if *constraint != *character {
-                    // attempt failed.
+        'outer: for base in 0..attempt {
+            let mut base_char = stripped[base];
+            let mut idx = base;
+            while idx < stripped.len() {
+                if base_char == b'?' {
+                    base_char = stripped[idx];
+                } else if base_char != stripped[idx] && stripped[idx] != b'?' {
                     attempt_ok = false;
-                    break;
+                    break 'outer;
                 }
+                idx += attempt;
             }
         }
         if attempt_ok {
