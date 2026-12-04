@@ -16,7 +16,7 @@ fn run(input: &str) -> isize {
 
     let mut x: i16 = 0;
     let mut y: i16 = 0;
-    let mut tree_positions = Vec::new();
+    let mut tree_positions = Vec::with_capacity(2048);
     for b in bytes {
         if *b == b'#' {
             tree_positions.push((x, y));
@@ -40,10 +40,9 @@ fn run(input: &str) -> isize {
             if rot_delta.0 < 0 || rot_delta.1 <= 0 {
                 continue;
             }
+
             let p1 = (tree1.0 + rot_delta.0, tree1.1 + rot_delta.1);
             let p2 = (tree2.0 + rot_delta.0, tree2.1 + rot_delta.1);
-            let i1 = p1.0 + p1.1 * (side_length + 1);
-            let i2 = p2.0 + p2.1 * (side_length + 1);
 
             if p1.0 >= 0
                 && p2.0 >= 0
@@ -53,10 +52,13 @@ fn run(input: &str) -> isize {
                 && p2.0 < side_length
                 && p1.1 < side_length
                 && p2.1 < side_length
-                && bytes[i1 as usize] == b'#'
-                && bytes[i2 as usize] == b'#'
             {
-                squares_found += 1;
+                let i1 = p1.0 + p1.1 * (side_length + 1);
+                let i2 = p2.0 + p2.1 * (side_length + 1);
+
+                if bytes[i1 as usize] == b'#' && bytes[i2 as usize] == b'#' {
+                    squares_found += 1;
+                }
             }
         }
         squares_found
@@ -73,11 +75,10 @@ fn run(input: &str) -> isize {
         let mut handles = Vec::with_capacity(n_threads);
 
         for chunk in tree_positions.chunks(chunk_size) {
-            let process_ref = &deal_with_one_tree;
             handles.push(s.spawn(move || {
                 let mut local_sum = 0;
                 for element in chunk {
-                    local_sum += process_ref(element);
+                    local_sum += &deal_with_one_tree(element);
                 }
                 local_sum
             }));
