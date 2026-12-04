@@ -11,23 +11,29 @@ fn main() {
 
 fn run(input: &str) -> isize {
     // Your code goes here
-    let mut input_array: Vec<_> = input.chars().into_iter().map(|l| match l{
-        'r' => 6,
-        'o' => 1,
-        'y' => 2,
-        'g' => 3,
-        'b' => 4,
-        'v' => 5,
-        _ => panic!()
-    }).collect();
-    input_array.sort();
+    let now = Instant::now();
 
-    let mut current_pos = 6;
-    let mut distance = 0;
-    for num in input_array.iter().rev() {
-        let diff = num - current_pos;
-        distance += diff + (diff <= 0) as isize * 6;
-        current_pos = *num;
+    let mut arr: Vec<isize> = vec![0;6];
+    for char in input.chars().into_iter() {
+        let index = match char {
+            'r' => 0,
+            'o' => 5,
+            'y' => 4,
+            'g' => 3,
+            'b' => 2,
+            'v' => 1,
+            _ => panic!()
+        };
+        arr[index] += 1;
+    }
+
+    let mut distance: isize = 0;
+    let mut prev = 0;
+    for i in 0..6 {
+        if arr[i] != 0 {
+            distance += (arr[i])*6 - (i - prev) as isize;
+            prev = i;
+        }
     }
     distance
 }
