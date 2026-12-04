@@ -1,4 +1,5 @@
 use std::env::args;
+use std::thread;
 use std::time::Instant;
 
 fn main() {
@@ -11,10 +12,10 @@ fn main() {
 
 fn run(input: &str) -> isize {
     let bytes = input.as_bytes();
-    let side_length: i32 = bytes.iter().position(|b| *b == b'\n').unwrap() as i32;
+    let side_length: i16 = bytes.iter().position(|b| *b == b'\n').unwrap() as i16;
 
-    let mut x = 0;
-    let mut y = 0;
+    let mut x: i16 = 0;
+    let mut y: i16 = 0;
     let mut tree_positions = Vec::new();
     for b in bytes {
         if *b == b'#' {
@@ -29,9 +30,8 @@ fn run(input: &str) -> isize {
         }
     }
 
-    let mut squares_found = 0;
-
-    for tree1 in &tree_positions {
+    let deal_with_one_tree = |tree1: &(i16, i16)| -> isize {
+        let mut squares_found = 0;
         // To make a square (of some rotation), we need to pick 2 points and see of the 2 other exist.
         // We only consider the square with the 2 other point on the right side of the tree --> tree2 line.
         for tree2 in &tree_positions {
@@ -59,9 +59,35 @@ fn run(input: &str) -> isize {
                 squares_found += 1;
             }
         }
-    }
+        squares_found
+    };
 
-    squares_found
+    let n_threads = thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .min(tree_positions.len().max(1));
+
+    let chunk_size = tree_positions.len().div_ceil(n_threads);
+
+    thread::scope(|s| {
+        let mut handles = Vec::with_capacity(n_threads);
+
+        for chunk in tree_positions.chunks(chunk_size) {
+            let process_ref = &deal_with_one_tree;
+            handles.push(s.spawn(move || {
+                let mut local_sum = 0;
+                for element in chunk {
+                    local_sum += process_ref(element);
+                }
+                local_sum
+            }));
+        }
+
+        handles
+            .into_iter()
+            .map(|h| h.join().unwrap())
+            .sum::<isize>()
+    })
 }
 
 #[cfg(test)]

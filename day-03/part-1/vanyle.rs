@@ -11,11 +11,11 @@ fn main() {
 
 fn run(input: &str) -> isize {
     let bytes = input.as_bytes();
-    let side_length: i32 = bytes.iter().position(|b| *b == b'\n').unwrap() as i32 + 1;
+    let side_length: i16 = bytes.iter().position(|b| *b == b'\n').unwrap() as i16 + 1;
 
     let mut x = 0;
     let mut y = 0;
-    let mut tree_positions: Vec<(i32, i32)> = Vec::new();
+    let mut tree_positions: Vec<(i16, i16)> = Vec::new();
     for b in bytes.iter() {
         if *b == b'#' {
             tree_positions.push((x, y));
@@ -34,7 +34,7 @@ fn run(input: &str) -> isize {
         for potential_side_length in 1..(side_length - tree.0) {
             // We could probably store the trees on the line to avoid testing the whole line but ...
             let i1 = tree.0 + potential_side_length + tree.1 * side_length;
-            if i1 < 0 || i1 >= bytes.len() as i32 || bytes[i1 as usize] != b'#' {
+            if i1 < 0 || i1 >= bytes.len() as i16 || bytes[i1 as usize] != b'#' {
                 continue;
             }
 
@@ -44,8 +44,8 @@ fn run(input: &str) -> isize {
 
             if i2 >= 0
                 && i3 >= 0
-                && i2 < bytes.len() as i32
-                && i3 < bytes.len() as i32
+                && i2 < bytes.len() as i16
+                && i3 < bytes.len() as i16
                 && bytes[i2 as usize] == b'#'
                 && bytes[i3 as usize] == b'#'
             {
