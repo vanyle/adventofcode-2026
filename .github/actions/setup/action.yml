@@ -33,7 +33,7 @@ runs:
     shell: bash
 
   # Install missing language compilers and interpreters
-  # The default image natively supports bash, c/c++, dotnet, go, java, julia, python, ruby, rust
+  # The ubuntu-24.04 image natively supports bash, c/c++, dotnet, go, java, julia, python, ruby, rust
   # For new languages, see https://github.com/actions/runner-images/blob/5dd62e7/images/linux first
 
   - name: ⚙️ Setup uv
@@ -63,17 +63,11 @@ runs:
 
   - name: ⚙️ Install Clang
     run: |
-      wget https://apt.llvm.org/llvm.sh
-      chmod +x ./llvm.sh
-      sudo ./llvm.sh ${{ inputs.clang-version }}
-    shell: bash
-
-  - name: ⚙️ Install g++ 13
-    run: |
-      sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
-      sudo apt-get update
-      sudo apt-get install -y g++-13
-      sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-13 100
+      if ! command -v clang-${{ inputs.clang-version }} >/dev/null; then
+        wget https://apt.llvm.org/llvm.sh
+        chmod +x ./llvm.sh
+        sudo ./llvm.sh ${{ inputs.clang-version }}
+      fi
     shell: bash
 
   - name: ⚙️ Install latest stable Rust
