@@ -27,7 +27,7 @@ fn run(input: &str) -> usize {
     let mut res = 0;
     let mut conflicts = Vec::with_capacity(32);
     for line in input.trim().lines() {
-        let line_len = line.as_bytes().len();
+        let line_len = line.len();
         let mut found_colors = 0u32;
         for b in line.as_bytes() {
             match b {
