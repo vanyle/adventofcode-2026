@@ -5,6 +5,9 @@ authors = []
 rust-version = "1.100.1"
 edition = "2024"
 
+[profile.release]
+debug = true
+
 [dependencies]
 
 [lib]
@@ -42,3 +45,19 @@ path = "./day-02/part-1/enizor.rs"
 [[bin]]
 name = "day-02-part-2-enizor"
 path = "./day-02/part-2/enizor.rs"
+
+[[bin]]
+name = "day-01-part-1-thuiop"
+path = "./day-01/part-1/thuiop.rs"
+
+[[bin]]
+name = "day-01-part-2-thuiop"
+path = "./day-01/part-2/thuiop.rs"
+
+[[bin]]
+name = "day-02-part-1-thuiop"
+path = "./day-02/part-1/thuiop.rs"
+
+[[bin]]
+name = "day-02-part-2-thuiop"
+path = "./day-02/part-2/thuiop.rs"

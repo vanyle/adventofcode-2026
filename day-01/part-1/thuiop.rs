@@ -1,5 +1,4 @@
 use std::env::args;
-use std::fmt::Debug;
 use std::time::Instant;
 
 fn main() {
