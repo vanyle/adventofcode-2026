@@ -8,14 +8,14 @@
 
 
 std::string Run(const std::string& input) {
-  std::array<int16_t, 1001> seen_ids {};
-  seen_ids[1000] = INT16_MAX;
-  for (int i = 0; i < (int16_t)input.size(); i += 4) {
-    seen_ids[(input[i + 0]-'0') * 100 + (input[i + 1]-'0')*10 + (input[i + 2]-'0')] ++;
+  std::array<int16_t, 901> seen_ids {};
+  seen_ids[900] = INT16_MAX;
+  for (uint16_t i = 0; i < (uint16_t)input.size(); i += static_cast<uint16_t>(4)) {
+    seen_ids[(input[i]-'1') * 100 + (input[i + 1]-'0')*10 + (input[i + 2]-'0')] ++;
   }
-  std::array<int16_t, 3> least_seen_ids {1000, 1000, 1000};
-  for (int16_t i = 0; i < 1000; i ++) {
-    if (seen_ids[i] > 0 && seen_ids[i] < seen_ids[least_seen_ids[0]]) {
+  std::array<uint16_t, 3> least_seen_ids {900, 900, 900};
+  for (uint16_t i = 0; i < 900; i ++) {
+    if (seen_ids[i] > static_cast<uint16_t>(0) && seen_ids[i] < seen_ids[least_seen_ids[0]]) {
       least_seen_ids[0] = i;
       if (seen_ids[least_seen_ids[0]] < seen_ids[least_seen_ids[1]])
         std::swap(least_seen_ids[0], least_seen_ids[1]);
@@ -23,7 +23,7 @@ std::string Run(const std::string& input) {
         std::swap(least_seen_ids[1], least_seen_ids[2]);
       }    
   }
-  return std::to_string(least_seen_ids[0] * least_seen_ids[1] * least_seen_ids[2]);
+  return std::to_string((least_seen_ids[0]+100) * (least_seen_ids[1]+100) * (least_seen_ids[2]+100));
 }
 
 int main(int argc, char* argv[]) {
