@@ -1,3 +1,4 @@
+use std::cmp::max;
 use std::env::args;
 use std::time::Instant;
 
@@ -9,27 +10,26 @@ fn main() {
     println!("{}", output);
 }
 
-fn run(input: &str) -> isize {
+fn run(input: &str) -> usize {
     // Your code goes here
-    let mut input_array: Vec<_> = input.chars().into_iter().map(|l| match l{
-        'r' => 6,
-        'o' => 1,
-        'y' => 2,
-        'g' => 3,
-        'b' => 4,
-        'v' => 5,
-        _ => panic!()
-    }).collect();
-    input_array.sort();
-
-    let mut current_pos = 6;
-    let mut distance = 0;
-    for num in input_array.iter().rev() {
-        let diff = num - current_pos;
-        distance += diff + (diff <= 0) as isize * 6;
-        current_pos = *num;
+    let mut maxi = 0;
+    for char in input.chars().into_iter() {
+        let index = match char {
+            'r' => 0,
+            'o' => 5,
+            'y' => 4,
+            'g' => 3,
+            'b' => 2,
+            'v' => 1,
+            _ => panic!()
+        };
+        maxi = max(maxi, index);
+        if maxi == 5 {
+            break;
+        }
     }
-    distance
+
+    6*input.len()-maxi
 }
 
 #[cfg(test)]
@@ -38,6 +38,8 @@ mod tests {
 
     #[test]
     fn run_test() {
-        assert_eq!(run("Test example"), 0)
+        assert_eq!(run("o"), 1);
+        assert_eq!(run("vgby"), 20);
+        assert_eq!(run("ygb"), 14);
     }
 }
