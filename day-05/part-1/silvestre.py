@@ -1,3 +1,4 @@
+from collections import deque
 import re
 from collections.abc import Callable
 
@@ -14,13 +15,18 @@ class SilvestreSubmission(SubmissionPy):
 
         def convert_button_to_lambda(button: str) -> Callable[[int], int]:
             if match := re.match(r"\[(\d+)\]", button):
-                return lambda current: current * 10 + int(match.group(1))
+                operand = int(match.group(1))
+                return lambda current: current * 10 + operand
             if match := re.match(r"\[\*(\d+)\]", button):
-                return lambda current: current * int(match.group(1))
+                operand = int(match.group(1))
+                return lambda current: current * operand
             if match := re.match(r"\[\/(\d+)\]", button):
-                return lambda current: current // int(match.group(1))
+                operand = int(match.group(1))
+                return lambda current: current // operand
             if match := re.match(r"\[(\d+)->(\d+)\]", button):
-                return lambda current: int(re.sub(match.group(1), match.group(2), str(current)))
+                old = match.group(1)
+                new = match.group(2)
+                return lambda current: int(str(current).replace(old, new))
             if button == "[oct]":
                 return lambda current: int(oct(current)[2:])
             if button == "[bksp]":
@@ -28,17 +34,19 @@ class SilvestreSubmission(SubmissionPy):
             return lambda current: current
 
         buttons = list(map(convert_button_to_lambda, input.split()))
-        seen: set[tuple[int, int]] = set()
+        seen: set[int] = set()
+        to_visit: deque[tuple[int, int]] = deque([(0, 0)])
 
-        def _run(current: int, depth: int):
-            if depth > 3 or (current, depth) in seen:
-                return
-            seen.add((current, depth))
+        while to_visit:
+            current, depth = to_visit.popleft()
             for choice in buttons:
-                _run(choice(current), depth + 1)
+                next = choice(current)
+                if depth + 1 > 3 or next in seen:
+                    continue
+                seen.add(next)
+                to_visit.append((next, depth + 1))
 
-        _run(0, 0)
-        return str(sum({number for number, _ in seen}))
+        return str(sum(seen))
 
 
 def test_silvestre():

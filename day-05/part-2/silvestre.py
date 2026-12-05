@@ -1,5 +1,6 @@
 import re
 import sys
+from collections import deque
 from collections.abc import Callable
 
 from tool.runners.python import SubmissionPy
@@ -16,13 +17,18 @@ class SilvestreSubmission(SubmissionPy):
 
         def convert_button_to_lambda(button: str) -> Callable[[int], int]:
             if match := re.match(r"\[(\d+)\]", button):
-                return lambda current: current * 10 + int(match.group(1))
+                operand = int(match.group(1))
+                return lambda current: current * 10 + operand
             if match := re.match(r"\[\*(\d+)\]", button):
-                return lambda current: current * int(match.group(1))
+                operand = int(match.group(1))
+                return lambda current: current * operand
             if match := re.match(r"\[\/(\d+)\]", button):
-                return lambda current: current // int(match.group(1))
+                operand = int(match.group(1))
+                return lambda current: current // operand
             if match := re.match(r"\[(\d+)->(\d+)\]", button):
-                return lambda current: int(re.sub(match.group(1), match.group(2), str(current)))
+                old = match.group(1)
+                new = match.group(2)
+                return lambda current: int(str(current).replace(old, new))
             if button == "[oct]":
                 return lambda current: int(oct(current)[2:])
             if button == "[bksp]":
@@ -31,15 +37,17 @@ class SilvestreSubmission(SubmissionPy):
 
         buttons = list(map(convert_button_to_lambda, input.split()))
         seen: set[int] = set()
+        to_visit: deque[int] = deque([0]) 
 
-        def _run(current: int, depth: int):
-            if current >= 10_000 or current in seen:
-                return
-            seen.add(current)
+        while to_visit:
+            current = to_visit.popleft()
             for choice in buttons:
-                _run(choice(current), depth + 1)
-
-        _run(0, 0)
+                next = choice(current)
+                if next >= 10_000 or next in seen:
+                    continue
+                seen.add(next)
+                to_visit.append(next)
+        
         return str(sum(seen))
 
 
