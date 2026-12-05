@@ -11,20 +11,21 @@ using namespace std;
 string Run(const string& input) {
   vector<pair<uint8_t, uint8_t>> hashtags_positions {};
   hashtags_positions.reserve(1700);
-  for (uint8_t row = 0; row < 141; row ++) {
-    for (uint8_t col = 0; col < 141; col ++) {
+  for (uint8_t row = 0; row < 140; row ++) {
+    for (uint8_t col = 0; col < 140; col ++) {
       if (!(input[row*142 + col] - '#')) {
         hashtags_positions.push_back({row, col});
       }
     }
   }
   uint16_t count_squares = 0;
-  for (auto& [row, col] : hashtags_positions) {
-    uint8_t shift = 1;
+  for (size_t i = 0; i < hashtags_positions.size(); i ++) {
+    auto [row, col] = hashtags_positions[i];
     uint8_t limit = min(static_cast<uint8_t>(141) - row, static_cast<uint8_t>(141)-col);
-    while (shift < limit) {
-      count_squares += !(input[(row + shift)*static_cast<uint8_t>(142) + col + shift] - '#') && !(input[(row + shift)*static_cast<uint8_t>(142) + col] - '#') && !(input[row*static_cast<uint8_t>(142) + col + shift] - '#');
-      shift ++;
+    for (uint8_t shift = 1; shift < limit; shift ++) {
+      count_squares += !((input[row*142 + col + shift] - '#')
+      || (input[(row + shift)*142 + col] - '#')
+      || (input[(row + shift)*142 + col + shift] - '#'));
     }
   }
   return to_string(static_cast<int>(count_squares));
