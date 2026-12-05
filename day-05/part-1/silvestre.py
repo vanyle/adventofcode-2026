@@ -1,5 +1,5 @@
-from collections import deque
 import re
+from collections import deque
 from collections.abc import Callable
 
 from tool.runners.python import SubmissionPy
@@ -39,6 +39,8 @@ class SilvestreSubmission(SubmissionPy):
 
         while to_visit:
             current, depth = to_visit.popleft()
+            if depth == 3:
+                continue
             for choice in buttons:
                 next = choice(current)
                 if depth + 1 > 3 or next in seen:
