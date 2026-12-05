@@ -1,11 +1,9 @@
 import re
-import sys
 from collections import deque
 from collections.abc import Callable
 
 from tool.runners.python import SubmissionPy
 
-sys.setrecursionlimit(15000)
 
 class SilvestreSubmission(SubmissionPy):
 
