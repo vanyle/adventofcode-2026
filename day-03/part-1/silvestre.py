@@ -8,17 +8,18 @@ class SilvestreSubmission(SubmissionPy):
         :return: solution flag
         """
         lines = input.splitlines()
-        max_y, max_x = len(lines), len(lines[0]) if lines else 0
+        trees_list = [(x,y) for y, line in enumerate(lines) for x, char in enumerate(line) if char == "#"]
+        trees_set = set(trees_list)
         total_squares = 0
-        for square_size in range(1, min(max_x, max_y)):
-            for y in range(max_y - square_size):
-                for x in range(max_x - square_size):
-                    total_squares += (
-                        lines[y][x] == "#"
-                        and lines[y][x + square_size] == "#"
-                        and lines[y + square_size][x] == "#" 
-                        and lines[y + square_size][x + square_size] == "#"
-                    )
+        for i, (x1, y1) in enumerate(trees_list):
+            for (x2, y2) in trees_list[i+1:]:
+                dy = y2 - y1
+                if dy > 0:
+                    break
+                dx = x2 - x1
+                if dx > 0 and (x1, y1 + dx) in trees_set and (x2, y2 + dx) in trees_set:
+                    total_squares += 1
+                    
         return str(total_squares)
 
 def test_silvestre_1():
