@@ -9,18 +9,27 @@ class SilvestreSubmission(SubmissionPy):
         :return: solution flag
         """
         lines = input.splitlines()
-        max_y, max_x = len(lines), len(lines[0]) if lines else 0
+        trees_list = [(x,y) for y, line in enumerate(lines) for x, char in enumerate(line) if char == "#"]
+        max_y = len(lines)
+        trees_set = set(trees_list)
+        # square are given by (x, y), (x + a - b, y + b), (x - b, y + a - b), (x + a - 2 * b, y + a)
+        # a is what the square size used to be in part one, b is the "rotation offset"
+        # Given 2 successive trees, i.e. (x1, y1) = (x, y) and (x2, y2) = (x + a - b, y + b).
+        # Hence, y2 - y1 = b, x2 - x1 + b = a.
+        # We can prune any case where x - b < 0, as it will be out of grid.
+        # Additionally, we require a > b to ensure a valid square rotation.
         total_squares = 0
-        for square_size in range(1, min(max_x, max_y)):
-            for rotation_offset in range(square_size):
-                for y in range(max_y - square_size):
-                    for x in range(rotation_offset, max_x - square_size + rotation_offset):
-                        total_squares += (
-                            lines[y][x] == "#"
-                            and lines[y + rotation_offset][x + square_size - rotation_offset] == "#"
-                            and lines[y + square_size - rotation_offset][x - rotation_offset] == "#"
-                            and lines[y + square_size][x + square_size - 2 * rotation_offset] == "#"
-                        )
+        for i, (x1, y1) in enumerate(trees_list):
+            for (x2, y2) in trees_list[i+1:]:
+                if x2 < x1:
+                    continue
+                b = y2 - y1
+                if x1 - b < 0:
+                    break
+                a = x2 - x1 + b
+                if a > b and y1 + a < max_y and (x1 - b, y1 + a -b) in trees_set and (x2 - b, y1 + a) in trees_set:
+                    total_squares += 1
+                    
         return str(total_squares)
 
 def test_silvestre_1():
