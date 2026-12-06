@@ -1,23 +1,7 @@
-import sys
-
 from tool.runners.python import SubmissionPy
 
-sys.setrecursionlimit(15000)
-
-COLORS = "rgboyv"
 
 class SilvestreSubmission(SubmissionPy):
-
-    @staticmethod
-    def check_line_and_pattern_length(line: str, n: int) -> bool:
-        constraints: list[None | str] = [None for _ in range(n)]
-        for i, c in enumerate(line):
-            if c != "?":
-                if constraints[i % n] is None:
-                    constraints[i % n] = c
-                elif constraints[i % n] != c:
-                    return False
-        return True
     
     def run(self, input: str):
         """
@@ -26,7 +10,7 @@ class SilvestreSubmission(SubmissionPy):
         """
         line = input.replace("\n", "")
         for n in range(1, len(line) + 1):
-            if self.check_line_and_pattern_length(line, n):
+            if all(len(set(line[i::n]) - {"?"}) <= 1 for i in range(n)):
                 return str(n)
         return "None"
 

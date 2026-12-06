@@ -1,19 +1,7 @@
 from tool.runners.python import SubmissionPy
 
-COLORS = "rgboyv"
 
 class SilvestreSubmission(SubmissionPy):
-
-    @staticmethod
-    def check_line_and_pattern_length(line: str, n: int) -> bool:
-        constraints: list[None | str] = [None for _ in range(n)]
-        for i, c in enumerate(line):
-            if c != "?":
-                if constraints[i % n] is None:
-                    constraints[i % n] = c
-                elif constraints[i % n] != c:
-                    return False
-        return True
     
     def run(self, input: str):
         """
@@ -23,7 +11,17 @@ class SilvestreSubmission(SubmissionPy):
         total_instructions = 0
         for line in input.splitlines():
             for n in range(1, len(line) + 1):
-                if self.check_line_and_pattern_length(line, n):
+                constraints: list[None | str] = [None] * n
+                valid = True
+                for i, c in enumerate(line):
+                    if c != "?":
+                        idx = i % n
+                        if constraints[idx] is None:
+                            constraints[idx] = c
+                        elif constraints[idx] != c:
+                            valid = False
+                            break
+                if valid:
                     total_instructions += n
                     break
         return str(total_instructions)
