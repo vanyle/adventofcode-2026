@@ -193,7 +193,7 @@ fn run(input: &str) -> u32 {
             for btn in &buttons {
                 let new_val = btn.apply(*val);
                 if new_val < 10000 && new_val > 0 {
-                    seen.ensure_size(bitset_size(new_val as usize));
+                    seen.ensure_size(bitset_size((new_val + 1) as usize));
                     if !seen.test(new_val as usize) {
                         res += new_val;
                         seen.set(new_val as usize);
