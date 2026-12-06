@@ -10,6 +10,7 @@ class SilvestreSubmission(SubmissionPy):
         """
         lines = input.splitlines()
         trees_list = [(x,y) for y, line in enumerate(lines) for x, char in enumerate(line) if char == "#"]
+        max_y = len(lines)
         trees_set = set(trees_list)
         # square are given by (x, y), (x + a - b, y + b), (x - b, y + a - b), (x + a - 2 * b, y + a)
         # a is what the square size used to be in part one, b is the "rotation offset"
@@ -20,11 +21,13 @@ class SilvestreSubmission(SubmissionPy):
         total_squares = 0
         for i, (x1, y1) in enumerate(trees_list):
             for (x2, y2) in trees_list[i+1:]:
+                if x2 < x1:
+                    continue
                 b = y2 - y1
                 if x1 - b < 0:
                     break
                 a = x2 - x1 + b
-                if a > b and (x1 - b, y1 + a -b) in trees_set and (x2 - b, y1 + a) in trees_set:
+                if a > b and y1 + a < max_y and (x1 - b, y1 + a -b) in trees_set and (x2 - b, y1 + a) in trees_set:
                     total_squares += 1
                     
         return str(total_squares)

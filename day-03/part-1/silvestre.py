@@ -9,15 +9,15 @@ class SilvestreSubmission(SubmissionPy):
         """
         lines = input.splitlines()
         trees_list = [(x,y) for y, line in enumerate(lines) for x, char in enumerate(line) if char == "#"]
+        max_y = len(lines)
         trees_set = set(trees_list)
         total_squares = 0
         for i, (x1, y1) in enumerate(trees_list):
             for (x2, y2) in trees_list[i+1:]:
-                dy = y2 - y1
-                if dy > 0:
+                if y2 - y1 != 0:
                     break
                 dx = x2 - x1
-                if dx > 0 and (x1, y1 + dx) in trees_set and (x2, y2 + dx) in trees_set:
+                if y1 + dx < max_y and (x1, y1 + dx) in trees_set and (x2, y2 + dx) in trees_set:
                     total_squares += 1
                     
         return str(total_squares)
