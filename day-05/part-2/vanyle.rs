@@ -1,5 +1,5 @@
+use std::env::args;
 use std::time::Instant;
-use std::{collections::HashSet, env::args};
 
 fn main() {
     let now = Instant::now();
@@ -17,6 +17,36 @@ enum MicroButton {
     Div(isize),
     Substitute(isize, isize),
     Octal,
+}
+
+struct Bitset {
+    data: Vec<u8>,
+}
+
+impl Bitset {
+    #[inline]
+    fn new(max: isize) -> Bitset {
+        let len = ((max as usize) >> 3) + 1;
+        Bitset { data: vec![0; len] }
+    }
+
+    #[inline]
+    fn incl(&mut self, el: isize) {
+        let idx = self.index(el);
+        let bit = (el as usize) & 7;
+        self.data[idx] |= 1u8 << bit;
+    }
+
+    #[inline]
+    fn contains(&self, el: isize) -> bool {
+        let idx = self.index(el);
+        let bit = (el as usize) & 7;
+        (self.data[idx] & (1u8 << bit)) != 0
+    }
+    #[inline]
+    fn index(&self, el: isize) -> usize {
+        (el as usize) >> 3
+    }
 }
 
 fn to_octal(mut n: isize) -> isize {
@@ -55,22 +85,10 @@ fn apply(input: isize, button: &MicroButton) -> isize {
     } else {
         match button {
             // Add n to the right
-            MicroButton::Insert(n) => {
-                if input >= 1000 {
-                    input
-                } else {
-                    input * 10 + n
-                }
-            }
-            MicroButton::Mul(n) => {
-                let r = input * n;
-                if r > 9999 { input } else { r }
-            }
+            MicroButton::Insert(n) => input * 10 + n,
+            MicroButton::Mul(n) => input * n,
             MicroButton::Div(n) => input / n,
-            MicroButton::Octal => {
-                let r = to_octal(input);
-                if r > 9999 { input } else { r }
-            }
+            MicroButton::Octal => to_octal(input),
             MicroButton::Bksp => input / 10,
             MicroButton::Substitute(search, replace) => replace_digit(input, *search, *replace),
         }
@@ -99,23 +117,26 @@ fn run(input: &str) -> isize {
         })
         .collect::<Vec<_>>();
 
-    let mut reachable = HashSet::new(); // <-- Len is ~10k at the end.
+    let mut reachable = Bitset::new(10_000); // <-- Len is ~10k at the end.
     let mut to_explore = vec![0];
-
-    // Optimization ideas:
-    // - Threaded DFS somehow?
-    // - Trim branches to explore?
+    let mut sum = 0;
 
     while let Some(position) = to_explore.pop() {
-        reachable.insert(position);
+        if reachable.contains(position) {
+            continue;
+        }
+        sum += position;
+        reachable.incl(position);
         for b in &available_buttons {
             let result = apply(position, b);
-            if !reachable.contains(&result) {
+            // result is commonly 0, so testing it explicitely helps
+            if result > 0 && result <= 9999 && !reachable.contains(result) {
                 to_explore.push(result);
             }
         }
     }
-    reachable.iter().sum()
+
+    sum
 }
 
 #[cfg(test)]
