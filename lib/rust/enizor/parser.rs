@@ -51,11 +51,7 @@ impl<'a> Parser<'a> {
             return None;
         }
         let mag = self.parse_usize()? as isize;
-        if neg {
-            Some(-mag)
-        } else {
-            Some(mag)
-        }
+        if neg { Some(-mag) } else { Some(mag) }
     }
     pub fn find_str(&mut self, needle: &str) -> bool {
         let search_bytes = needle.as_bytes();
@@ -73,7 +69,7 @@ impl<'a> Parser<'a> {
             self.cur += 1;
         }
     }
-    pub fn peek(&mut self) -> Option<&u8> {
+    pub fn peek(&self) -> Option<&u8> {
         self.bytes.get(self.cur)
     }
 }
