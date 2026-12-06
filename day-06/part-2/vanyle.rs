@@ -11,6 +11,8 @@ fn main() {
     println!("{}", output);
 }
 
+// TODO: Store the neighbors and pos in 2 separate structures to remove
+// the need for refcells (which I assume slow everything down by a lot.)
 struct Node {
     neighbors: HashSet<u32>,
     pos: (u32, u32),
