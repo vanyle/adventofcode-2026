@@ -4,29 +4,33 @@
 #include <sstream>
 #include <string>
 
-std::string Run(const std::string& input) {
+
+using namespace std;
+
+
+string Run(const string& input) {
   // Your code goes here
-  std::istringstream iss(input);
-  for (std::string line; std::getline(iss, line);) {
+  istringstream iss(input);
+  for (string line; getline(iss, line);) {
   }
   return "";
 }
 
 int main(int argc, char* argv[]) {
   if (argc < 2) {
-    std::cout << "Missing one argument" << std::endl;
+    cout << "Missing one argument" << endl;
     exit(1);
   }
-  auto args = std::span(argv, static_cast<size_t>(argc));
+  auto args = span(argv, static_cast<size_t>(argc));
 
-  auto start = std::chrono::high_resolution_clock::now();
+  auto start = chrono::high_resolution_clock::now();
   auto answer = Run(args[1]);
-  auto end = std::chrono::high_resolution_clock::now();
+  auto end = chrono::high_resolution_clock::now();
 
-  std::cout << "_duration:"
-            << std::chrono::duration<float, std::milli>(end - start).count()
+  cout << "_duration:"
+            << chrono::duration<float, milli>(end - start).count()
             << "\n";
 
-  std::cout << answer << "\n";
+  cout << answer << "\n";
   return 0;
 }

@@ -20,6 +20,7 @@ class SubmissionCpp(SubmissionWrapper):
                 "-march=native",
                 "-lm",
                 "-std=c++23",
+                "-pthread",
                 "-o",
                 tmp.name,
                 file,
