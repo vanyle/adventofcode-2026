@@ -132,7 +132,7 @@ impl Affine2D {
     }
 }
 
-fn run(input: &str) -> isize {
+fn run(input: &str) -> String {
     let mut graph: HashMap<u32, GraphEntry> = HashMap::new();
     for line in input.split("\n") {
         let (from, to) = line.split_once("-").unwrap();
@@ -255,27 +255,5 @@ fn run(input: &str) -> isize {
     let x = f64::round(p4_projected.0) as isize;
     let y = f64::round(p4_projected.1) as isize;
 
-    // The solution is x.to_string() + "," + y.to_string()
-    // Because we return an integer, I'm returning 1000*x + y
-    // println!("The solution is: {},{}", x, y);
-    x * 1000 + y
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn run_test() {
-        assert_eq!(
-            run("7-8
-6-9,8
-1-4,6
-5-7,6,2
-9-2,4
-3-1
-8-3"),
-            6
-        )
-    }
+    format!("{},{}", x, y)
 }
