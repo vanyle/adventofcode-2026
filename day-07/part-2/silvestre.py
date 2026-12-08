@@ -2,7 +2,7 @@ import re
 
 import numpy as np
 from scipy.sparse import csc_array
-from scipy.sparse.linalg import lsqr, spsolve
+from scipy.sparse.linalg import spsolve
 
 from tool.runners.python import SubmissionPy
 
