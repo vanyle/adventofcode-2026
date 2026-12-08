@@ -129,3 +129,15 @@ path = "./day-06/part-1/vanyle.rs"
 [[bin]]
 name = "day-06-part-2-vanyle"
 path = "./day-06/part-2/vanyle.rs"
+
+[[bin]]
+name = "day-07-part-1-vanyle"
+path = "./day-07/part-1/vanyle.rs"
+
+[[bin]]
+name = "day-08-part-1-vanyle"
+path = "./day-08/part-1/vanyle.rs"
+
+[[bin]]
+name = "day-08-part-2-vanyle"
+path = "./day-08/part-2/vanyle.rs"
