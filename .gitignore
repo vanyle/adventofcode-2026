@@ -2,6 +2,7 @@
 *_pyx_build
 .DS_Store
 .idea/
+.vscode/
 .venv
 .env
 venv
