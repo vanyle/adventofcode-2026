@@ -9,148 +9,202 @@ fn main() {
     println!("{}", output);
 }
 
-// Bitfield mask
-const BLOCK: u8 = 1;
-const PIPEV: u8 = 2;
-const PIPEH: u8 = 4;
-const PIPEL: u8 = 8;
-const PIPEF: u8 = 16;
-const PIPEJ: u8 = 32;
-const PIPE7: u8 = 64;
-const NEED_PRINT: u8 = 128;
-const UNKNOWN: u8 = PIPE7 | PIPEF | PIPEJ | PIPEL | PIPEH | PIPEV | NEED_PRINT;
-const PLACEABLE: u8 = PIPE7 | PIPEF | PIPEJ | PIPEL | PIPEH | PIPEV;
+const RIGHT: u8 = 1;
+const LEFT: u8 = 2;
+const DOWN: u8 = 4;
+const UP: u8 = 8;
+const PIPEH: u8 = LEFT | RIGHT;
+const PIPEV: u8 = UP | DOWN;
+const PIPEL: u8 = UP | RIGHT;
+const PIPEF: u8 = DOWN | RIGHT;
+const PIPEJ: u8 = UP | LEFT;
+const PIPE7: u8 = DOWN | LEFT;
 
-#[inline]
-fn neighbors(pos: (i32, i32)) -> [(i32, i32); 4] {
-    let (x, y) = pos;
-    [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
-}
-fn debug_print(allowed: &[Vec<u8>]) {
-    for row in allowed {
-        let line: String = row
-            .iter()
-            .map(|&c| match c & (PLACEABLE | BLOCK) {
-                BLOCK => '#',
-                PIPEV => '|',
-                PIPEH => '-',
-                PIPEL => 'L',
-                PIPEF => 'F',
-                PIPEJ => 'J',
-                PIPE7 => '7',
-                0 => '!',
-                p => char::from_digit(p.count_ones(), 10).unwrap(),
-            })
-            .collect();
-        eprintln!("{}", line);
-    }
-    eprintln!();
+#[derive(Clone)]
+struct State {
+    on: Vec<u8>,
+    off: Vec<u8>,
+    end: Vec<usize>, // other end of the chain, valid for endpoints only
+    edges: usize,
+    queue: Vec<usize>,
 }
 
-fn run(input: &str) -> isize {
-    let mut allowed: Vec<Vec<u8>> = Vec::with_capacity(141);
-    for l in input.split("\n") {
-        let mut row: Vec<u8> = Vec::with_capacity(141);
-        for c in l.bytes() {
-            match c {
-                b'.' => row.push(UNKNOWN),
-                b'#' => row.push(BLOCK),
-                b'|' => row.push(PIPEV),
-                b'-' => row.push(PIPEH),
-                b'L' => row.push(PIPEL),
-                b'F' => row.push(PIPEF),
-                b'J' => row.push(PIPEJ),
-                b'7' => row.push(PIPE7),
-                _ => {}
+struct Grid {
+    blocked: Vec<bool>,
+    deltas: [usize; 4],
+    n: usize,
+}
+
+impl Grid {
+    fn on(&self, state: &mut State, i: usize, d: usize) -> bool {
+        let j = i.wrapping_add(self.deltas[d]);
+        if state.on[i] >> d & 1 == 1 {
+            return true;
+        }
+        if state.off[i] >> d & 1 == 1
+            || state.on[i].count_ones() == 2
+            || state.on[j].count_ones() == 2
+        {
+            return false;
+        }
+        let (ea, eb) = (state.end[i], state.end[j]);
+        if ea == j {
+            if state.edges + 1 != self.n {
+                return false;
+            }
+        } else {
+            state.end[ea] = eb;
+            state.end[eb] = ea;
+        }
+        state.on[i] |= 1 << d;
+        state.on[j] |= 1 << (d ^ 1);
+        state.edges += 1;
+        state.queue.extend([i, j]);
+        // Don't close early
+        if ea != j && state.edges + 1 != self.n {
+            for d2 in 0..4 {
+                if ea.wrapping_add(self.deltas[d2]) == eb && state.on[ea] >> d2 & 1 == 0 {
+                    self.off(state, ea, d2);
+                }
             }
         }
-        allowed.push(row);
+        true
     }
 
-    let mut made_progress = true;
-    while made_progress {
-        made_progress = false;
-        for y in 0..allowed.len() {
-            for x in 0..allowed[y].len() {
-                let c = allowed[y][x];
-                if (c & PLACEABLE).count_ones() > 1 {
-                    let mut new_c = c;
-                    let neighbours = neighbors((x as i32, y as i32));
-                    for n in neighbours {
-                        let (towards_n, towards_c) = match (n.0 - x as i32, n.1 - y as i32) {
-                            (1, 0) => (PIPEH | PIPEL | PIPEF, PIPEH | PIPEJ | PIPE7),
-                            (-1, 0) => (PIPEH | PIPEJ | PIPE7, PIPEH | PIPEL | PIPEF),
-                            (0, 1) => (PIPEV | PIPEF | PIPE7, PIPEV | PIPEL | PIPEJ),
-                            (0, -1) => (PIPEV | PIPEL | PIPEJ, PIPEV | PIPEF | PIPE7),
-                            _ => unreachable!("neighbors are orthogonal"),
-                        };
-                        if n.0 < 0
-                            || n.0 >= allowed[y].len() as i32
-                            || n.1 < 0
-                            || n.1 >= allowed.len() as i32
-                        {
-                            // No pipe can point outside the map.
-                            new_c &= !towards_n;
-                            continue;
-                        }
-                        let c2 = allowed[n.1 as usize][n.0 as usize];
-                        if (c2 & PLACEABLE).count_ones() > 1 {
-                            continue; // We don't make this type of deduction in part 1.
-                        }
-                        match c2 & (PLACEABLE | BLOCK) {
-                            PIPEV | PIPEH | PIPEL | PIPEF | PIPEJ | PIPE7 => {
-                                if c2 & towards_c != 0 {
-                                    new_c &= towards_n | NEED_PRINT;
-                                } else {
-                                    new_c &= !towards_n | NEED_PRINT;
-                                }
-                            }
-                            BLOCK => {
-                                new_c &= !towards_n;
-                            }
-                            _ => unreachable!("count_ones == 1 or 0, so this is not possible"),
-                        }
-                    }
-                    if new_c != c {
-                        allowed[y][x] = new_c;
-                        made_progress = true;
+    fn off(&self, state: &mut State, i: usize, d: usize) -> bool {
+        let j = i.wrapping_add(self.deltas[d]);
+        if state.off[i] >> d & 1 == 1 {
+            return true;
+        }
+        if state.on[i] >> d & 1 == 1 {
+            return false;
+        }
+        state.off[i] |= 1 << d;
+        state.off[j] |= 1 << (d ^ 1);
+        state.queue.extend([i, j]);
+        true
+    }
+
+    fn propagate(&self, state: &mut State) -> bool {
+        while let Some(i) = state.queue.pop() {
+            if self.blocked[i] {
+                continue;
+            }
+            let (a, b) = (state.on[i].count_ones(), state.off[i].count_ones());
+            if b > 2 {
+                return false;
+            }
+            for d in 0..4 {
+                if (state.on[i] | state.off[i]) >> d & 1 == 0 {
+                    let ok = if a == 2 {
+                        self.off(state, i, d)
+                    } else if b == 2 {
+                        self.on(state, i, d)
+                    } else {
+                        true
+                    };
+                    if !ok {
+                        return false;
                     }
                 }
             }
         }
+        true
     }
 
-    // debug_print(&allowed);
+    fn solve(&self, mut state: State) -> Option<State> {
+        if !self.propagate(&mut state) {
+            return None;
+        }
+        if state.edges == self.n {
+            return Some(state);
+        }
+        // Branch on an unknown edge of the most constraned cell.
+        let (_, i) = (0..state.on.len())
+            .filter(|&i| !self.blocked[i] && (state.on[i] | state.off[i]) != 15)
+            .map(|i| {
+                (
+                    (state.on[i] == 0) as u32 * 8 + 4 - (state.on[i] | state.off[i]).count_ones(),
+                    i,
+                )
+            })
+            .min()?;
+        let d = (0..4).find(|d| (state.on[i] | state.off[i]) >> d & 1 == 0)?;
+        let mut branch = state.clone();
+        if self.on(&mut branch, i, d)
+            && let Some(r) = self.solve(branch)
+        {
+            return Some(r);
+        }
+        self.off(&mut state, i, d);
+        self.solve(state)
+    }
+}
 
-    let mut costs: [i16; 256] = [0; 256];
-    costs[PIPEV as usize] = 2;
-    costs[PIPEH as usize] = 3;
-    costs[PIPEF as usize] = 5;
-    costs[PIPE7 as usize] = 7;
-    costs[PIPEL as usize] = 11;
-    costs[PIPEJ as usize] = 13;
-
-    let mut total_print_time = 0;
-    for y in 0..allowed.len() {
-        for x in 0..allowed[y].len() {
-            let c = allowed[y][x];
-            // ignore need print??
-            // if (c & NEED_PRINT) == 0 {
-            //     continue;
-            // }
-            let p = c & PLACEABLE;
-            if p.count_ones() != 1 {
-                continue;
+fn run(input: &str) -> isize {
+    let rows: Vec<&[u8]> = input.lines().map(str::as_bytes).collect();
+    let (h, w) = (rows.len(), rows[0].len());
+    let w2 = w + 2;
+    let at = |i: usize| -> u8 {
+        let (x, y) = (i % w2, i / w2);
+        if x == 0 || y == 0 || x > w || y > h {
+            b'#'
+        } else {
+            rows[y - 1][x - 1]
+        }
+    };
+    let sz = w2 * (h + 2);
+    let blocked: Vec<bool> = (0..sz).map(|i| at(i) == b'#').collect();
+    let grid = Grid {
+        n: blocked.iter().filter(|&&b| !b).count(),
+        deltas: [1, usize::MAX, w2, w2.wrapping_neg()],
+        blocked,
+    };
+    let mut state = State {
+        on: vec![0; sz],
+        off: vec![0; sz],
+        end: (0..sz).collect(),
+        edges: 0,
+        queue: (0..sz).collect(),
+    };
+    for i in 0..sz {
+        if grid.blocked[i] {
+            continue;
+        }
+        for d in 0..4 {
+            if grid.blocked[i.wrapping_add(grid.deltas[d])] {
+                state.off[i] |= 1 << d;
             }
-
-            let ccost = costs[(c & PLACEABLE) as usize] as isize;
-            let total_cost = ccost * (y + (x * 1000) + 1) as isize;
-
-            total_print_time += total_cost
+        }
+        let m = match at(i) {
+            b'-' => PIPEH,
+            b'|' => PIPEV,
+            b'L' => PIPEL,
+            b'F' => PIPEF,
+            b'J' => PIPEJ,
+            b'7' => PIPE7,
+            _ => 0,
+        };
+        for d in 0..4 {
+            if m >> d & 1 == 1 {
+                grid.on(&mut state, i, d);
+            }
         }
     }
-
-    total_print_time
+    let state = grid.solve(state).unwrap();
+    let cost = |m: u8| match m {
+        PIPEV => 2,
+        PIPEH => 3,
+        PIPEF => 5,
+        PIPE7 => 7,
+        PIPEL => 11,
+        PIPEJ => 13,
+        _ => 0,
+    };
+    (0..sz)
+        .filter(|&i| !grid.blocked[i])
+        .map(|i| cost(state.on[i]) * ((i / w2 - 1) + (i % w2 - 1) * 1000 + 1) as isize)
+        .sum()
 }
 
 #[cfg(test)]
