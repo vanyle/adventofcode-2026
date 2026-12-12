@@ -15,7 +15,7 @@ const MAZE_WALL: u8 = 0;
 const MAZE_PATH: u8 = 1;
 
 // we use the (x,y) convention
-fn is_valid(maze: &Vec<Vec<u8>>, place: (isize, isize)) -> bool {
+fn is_valid(maze: &[Vec<u8>], place: (isize, isize)) -> bool {
     place.0 >= 0
         && place.1 >= 0
         && place.1 < maze.len() as isize
@@ -62,7 +62,7 @@ struct Robot {
     on_goal: Vec<bool>,
 }
 
-fn robot(maze: &Vec<Vec<u8>>, start: (isize, isize), goals: &[(isize, isize)]) -> Robot {
+fn robot(maze: &[Vec<u8>], start: (isize, isize), goals: &[(isize, isize)]) -> Robot {
     let mut cells = vec![start];
     let mut index = HashMap::from([(start, 0)]);
     let mut i = 0;
@@ -92,7 +92,7 @@ fn robot(maze: &Vec<Vec<u8>>, start: (isize, isize), goals: &[(isize, isize)]) -
     }
 }
 
-fn solve(maze: &Vec<Vec<u8>>, robots: &[(isize, isize)], goals: &[(isize, isize)]) -> isize {
+fn solve(maze: &[Vec<u8>], robots: &[(isize, isize)], goals: &[(isize, isize)]) -> isize {
     let autos: Vec<Robot> = robots.iter().map(|&r| robot(maze, r, goals)).collect();
     let n = autos.len();
     let mut pairs = Vec::new();
