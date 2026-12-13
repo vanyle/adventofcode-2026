@@ -45,13 +45,26 @@ impl<'a> Parser<'a> {
     }
     pub fn parse_isize(&mut self) -> Option<isize> {
         let neg = self.bytes[self.cur] == b'-';
-        if neg {
+        if neg || self.bytes[self.cur] == b'+' {
             self.cur += 1;
         } else if !self.bytes[self.cur].is_ascii_digit() {
             return None;
         }
         let mag = self.parse_usize()? as isize;
         if neg { Some(-mag) } else { Some(mag) }
+    }
+    pub fn parse_alphabetic(&mut self) -> Option<&str> {
+        let count = self.bytes[self.cur..]
+            .iter()
+            .position(|b| !b.is_ascii_alphabetic())
+            .unwrap_or(self.bytes.len() - self.cur);
+        if count == self.cur {
+            None
+        } else {
+            let start = self.cur;
+            self.cur += count;
+            str::from_utf8(&self.bytes[start..self.cur]).ok()
+        }
     }
     pub fn find_str(&mut self, needle: &str) -> bool {
         let search_bytes = needle.as_bytes();
