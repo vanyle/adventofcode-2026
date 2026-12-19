@@ -65,6 +65,8 @@ def run(
 
         results_by_author: defaultdict[str, list[Result]] = defaultdict(list)
         results_by_input: defaultdict[str, list[Result]] = defaultdict(list)
+        # (author, language) pairs that failed on at least one input
+        failed_submissions: set[tuple[str, str]] = set()
 
         for input in inputs:
             previous = None
@@ -85,8 +87,13 @@ def run(
                     previous = result
                 except (DifferentAnswersException, UnexpectedDebugLinesException) as e:
                     errors.append(f"{BColor.RED}ERROR: {e}{BColor.ENDC}")
+                    failed_submissions.add((submission.author, submission.language))
                 except TooLongException:
                     errors.append(f"{BColor.RED}[{submission.author}] day-{submission.problem.day}/part-{submission.problem.part} ({submission.language}){BColor.ENDC}: Maximum of {timeout}s reached (on input {BColor.BLUE}{input.author}{BColor.ENDC})")
+                    failed_submissions.add((submission.author, submission.language))
+                except Exception as e:
+                    errors.append(f"{BColor.RED}ERROR: {submission.path()} crashed on input {input.author}: {e!r}{BColor.ENDC}")
+                    failed_submissions.add((submission.author, submission.language))
                 finally:
                     signal.alarm(0) # Stop the timer just in case
 
@@ -107,15 +114,22 @@ def run(
             )
             print_aggregated_header()
             print_results(results, print_time_dist)
-            all_results.append(results)
+            all_results.append(
+                [
+                    result
+                    for result in results
+                    if (result.submission.author, result.submission.language)
+                    not in failed_submissions
+                ]
+            )
+
+    if len(all_results) > 0 and all_days_parts:
+        generate_leaderboard(results=all_results)
 
     for err in errors:
         print(err, file=sys.stderr)
     if errors:
         exit(1)
-
-    if len(all_results) > 0 and all_days_parts:
-        generate_leaderboard(results=all_results)
 
 
 def run_submission(
