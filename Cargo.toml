@@ -135,6 +135,10 @@ name = "day-07-part-1-vanyle"
 path = "./day-07/part-1/vanyle.rs"
 
 [[bin]]
+name = "day-07-part-2-vanyle"
+path = "./day-07/part-2/vanyle.rs"
+
+[[bin]]
 name = "day-08-part-1-vanyle"
 path = "./day-08/part-1/vanyle.rs"
 
@@ -157,3 +161,31 @@ path = "./day-08/part-2/enizor.rs"
 [[bin]]
 name = "day-09-part-1-enizor"
 path = "./day-09/part-1/enizor.rs"
+
+[[bin]]
+name = "day-09-part-1-vanyle"
+path = "./day-09/part-1/vanyle.rs"
+
+[[bin]]
+name = "day-09-part-2-vanyle"
+path = "./day-09/part-2/vanyle.rs"
+
+[[bin]]
+name = "day-10-part-1-vanyle"
+path = "./day-10/part-1/vanyle.rs"
+
+[[bin]]
+name = "day-10-part-2-vanyle"
+path = "./day-10/part-2/vanyle.rs"
+
+[[bin]]
+name = "day-11-part-1-vanyle"
+path = "./day-11/part-1/vanyle.rs"
+
+[[bin]]
+name = "day-11-part-2-vanyle"
+path = "./day-11/part-2/vanyle.rs"
+
+[[bin]]
+name = "day-12-part-1-vanyle"
+path = "./day-12/part-1/vanyle.rs"
