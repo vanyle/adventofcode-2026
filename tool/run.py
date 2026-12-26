@@ -3,6 +3,7 @@
 import sys
 import time
 import signal
+import traceback
 from collections import defaultdict
 from typing import Mapping
 
@@ -92,7 +93,10 @@ def run(
                     errors.append(f"{BColor.RED}[{submission.author}] day-{submission.problem.day}/part-{submission.problem.part} ({submission.language}){BColor.ENDC}: Maximum of {timeout}s reached (on input {BColor.BLUE}{input.author}{BColor.ENDC})")
                     failed_submissions.add((submission.author, submission.language))
                 except Exception as e:
-                    errors.append(f"{BColor.RED}ERROR: {submission.path()} crashed on input {input.author}: {e!r}{BColor.ENDC}")
+                    errors.append(
+                        f"{BColor.RED}ERROR: {submission.path()} crashed on input {input.author}:{BColor.ENDC}\n"
+                        + traceback.format_exc()
+                    )
                     failed_submissions.add((submission.author, submission.language))
                 finally:
                     signal.alarm(0) # Stop the timer just in case
