@@ -92,7 +92,10 @@ class ThChSubmission(SubmissionPy):
         cover_target = sum(c != "#" for row in grid for c in row)
 
         def loop_covers():
-            seen, x, y = set(), 0, 0
+            # start the walk on any pipe cell: (0, 0) may be a wall
+            x, y = next((x, y) for y in range(h) for x in range(w)
+                        if grid[y][x] in CONNS)
+            seen = set()
             while (x, y) not in seen:
                 seen.add((x, y))
                 if grid[y][x] not in CONNS:
@@ -330,6 +333,8 @@ class ThChSubmission(SubmissionPy):
             return None
 
         grid = combine()
+        if grid is None:
+            raise Exception("no solution")
 
         return sum(
             PRINTS.get(grid[y][x], 0) * (1 + y + x * 1000)
